@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <title>إدارة المستخدمين</title>
+
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial;
+    }
+
+    body{
+      background:linear-gradient(135deg,#eef2ff,#f1f5f9);
+      padding:20px;
+      color:#0f172a;
+    }
+
+    h2{
+      margin-bottom:20px;
+      font-size:28px;
+    }
+
+    /* ================= CARDS ================= */
+
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:18px;
+      margin-bottom:20px;
+    }
+
+    .card{
+      background:#fff;
+      padding:22px;
+      border-radius:16px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+      display:flex;
+      align-items:center;
+      gap:14px;
+      transition:.3s;
+    }
+
+    .card:hover{
+      transform:translateY(-5px);
+      box-shadow:0 12px 24px rgba(0,0,0,0.08);
+    }
+
+    .card i{
+      width:55px;
+      height:55px;
+      background:#dbeafe;
+      color:#1d4ed8;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      border-radius:14px;
+      font-size:22px;
+    }
+
+    .card h3{
+      font-size:15px;
+      color:#64748b;
+      margin-bottom:5px;
+    }
+
+    .card p{
+      font-size:22px;
+      font-weight:bold;
+    }
+
+    /* ================= FILTERS ================= */
+
+    .filter-bar{
+      background:#fff;
+      padding:18px;
+      border-radius:16px;
+      margin-bottom:20px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+    }
+
+    .filter-controls{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .filter-controls input,
+    .filter-controls select{
+      padding:12px;
+      border-radius:10px;
+      border:1px solid #cbd5e1;
+      min-width:180px;
+      outline:none;
+    }
+
+    .btn{
+      border:none;
+      padding:12px 16px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+
+    .reset-btn{
+      background:#ef4444;
+      color:#fff;
+    }
+
+    /* ================= TABLE HEADER ================= */
+
+    .table-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:15px;
+    }
+
+    .add-btn{
+      background:#1d4ed8;
+      color:#fff;
+      border:none;
+      padding:12px 18px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+
+    /* ================= TABLE ================= */
+
+    .table{
+      background:#fff;
+      border-radius:16px;
+      overflow-x:auto;
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+      padding:10px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+    }
+
+    th{
+      background:#1d4ed8;
+      color:#fff;
+      padding:14px;
+    }
+
+    td{
+      padding:14px;
+      text-align:center;
+      border-bottom:1px solid #eee;
+    }
+
+    tr:hover{
+      background:#f8fafc;
+    }
+
+    /* ================= BADGES ================= */
+
+    .badge{
+      padding:6px 12px;
+      border-radius:30px;
+      color:#fff;
+      font-size:12px;
+      font-weight:bold;
+    }
+
+    .active{
+      background:#16a34a;
+    }
+
+    .inactive{
+      background:#dc2626;
+    }
+
+    /* ================= ACTIONS ================= */
+
+    .actions{
+      display:flex;
+      justify-content:center;
+      gap:8px;
+    }
+
+    .actions button{
+      width:38px;
+      height:38px;
+      border:none;
+      border-radius:10px;
+      cursor:pointer;
+      color:#fff;
+      transition:.3s;
+    }
+
+    .actions button:hover{
+      transform:scale(1.08);
+    }
+
+    .view{
+      background:#3b82f6;
+    }
+
+    .edit{
+      background:#f59e0b;
+    }
+
+    .delete{
+      background:#ef4444;
+    }
+
+    /* ================= MODAL ================= */
+
+    .modal{
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.45);
+      justify-content:center;
+      align-items:center;
+      z-index:1000;
+    }
+
+    .modal-content{
+      background:#fff;
+      width:360px;
+      padding:24px;
+      border-radius:18px;
+      position:relative;
+      animation:popup .3s ease;
+    }
+
+    @keyframes popup{
+      from{
+        transform:scale(.8);
+        opacity:0;
+      }
+
+      to{
+        transform:scale(1);
+        opacity:1;
+      }
+    }
+
+    .modal-content h3{
+      margin-bottom:18px;
+    }
+
+    .modal-content input,
+    .modal-content select{
+      width:100%;
+      padding:12px;
+      margin-bottom:12px;
+      border:1px solid #cbd5e1;
+      border-radius:10px;
+      outline:none;
+    }
+
+    .modal-content button{
+      width:100%;
+      border:none;
+      padding:12px;
+      background:#1d4ed8;
+      color:#fff;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:15px;
+    }
+
+    .close{
+      position:absolute;
+      top:12px;
+      left:14px;
+      color:red;
+      cursor:pointer;
+      font-size:18px;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <h2>إدارة المستخدمين</h2>
+
+  <!-- CARDS -->
+
+  <div class="cards">
+
+    <div class="card">
+      <i class="fa fa-users"></i>
+
+      <div>
+        <h3>إجمالي المستخدمين</h3>
+        <p>120</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <i class="fa fa-user-check"></i>
+
+      <div>
+        <h3>المستخدمين النشطين</h3>
+        <p>90</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <i class="fa fa-user-xmark"></i>
+
+      <div>
+        <h3>غير النشطين</h3>
+        <p>30</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FILTERS -->
+
+  <div class="filter-bar">
+
+    <div class="filter-controls">
+
+      <input type="text" placeholder="بحث...">
+
+      <select>
+        <option>كل الأدوار</option>
+        <option>مدير</option>
+        <option>موظف</option>
+      </select>
+
+      <select>
+        <option>كل الحالات</option>
+        <option>نشط</option>
+        <option>غير نشط</option>
+      </select>
+
+      <button class="btn reset-btn" onclick="resetFilters()">
+        إلغاء الفلاتر
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- TABLE HEADER -->
+
+  <div class="table-header">
+
+    <div></div>
+
+    <button class="add-btn" onclick="openModal()">
+      + إضافة مستخدم
+    </button>
+
+  </div>
+
+  <!-- TABLE -->
+
+  <div class="table">
+
+    <table>
+
+      <tr>
+        <th>الاسم</th>
+        <th>الإيميل</th>
+        <th>الدور</th>
+        <th>الحالة</th>
+        <th>الإجراءات</th>
+      </tr>
+
+      <tr>
+
+        <td>أحمد</td>
+        <td>ahmed@gmail.com</td>
+        <td>مدير</td>
+
+        <td>
+          <span class="badge active">نشط</span>
+        </td>
+
+        <td>
+
+          <div class="actions">
+
+            <button class="view" onclick="viewUser()">
+              <i class="fa fa-eye"></i>
+            </button>
+
+            <button class="edit"
+              onclick="editUser('أحمد','ahmed@gmail.com','123456','Admin')">
+              <i class="fa fa-pen"></i>
+            </button>
+
+            <button class="delete" onclick="deleteUser()">
+              <i class="fa fa-trash"></i>
+            </button>
+
+          </div>
+
+        </td>
+
+      </tr>
+
+      <tr>
+
+        <td>سارة</td>
+        <td>sara@gmail.com</td>
+        <td>موظف</td>
+
+        <td>
+          <span class="badge inactive">غير نشط</span>
+        </td>
+
+        <td>
+
+          <div class="actions">
+
+            <button class="view" onclick="viewUser()">
+              <i class="fa fa-eye"></i>
+            </button>
+
+            <button class="edit"
+              onclick="editUser('سارة','sara@gmail.com','123456','User')">
+              <i class="fa fa-pen"></i>
+            </button>
+
+            <button class="delete" onclick="deleteUser()">
+              <i class="fa fa-trash"></i>
+            </button>
+
+          </div>
+
+        </td>
+
+      </tr>
+
+    </table>
+
+  </div>
+
+  <!-- MODAL -->
+
+  <div class="modal" id="modal">
+
+    <div class="modal-content">
+
+      <span class="close" onclick="closeModal()">✖</span>
+
+      <h3 id="modalTitle">إضافة مستخدم</h3>
+
+      <input type="text" id="nameInput" placeholder="الاسم">
+
+      <input type="email" id="emailInput" placeholder="الإيميل">
+
+      <input type="password" id="passwordInput" placeholder="كلمة المرور">
+
+      <select id="roleInput">
+        <option>Admin</option>
+        <option>User</option>
+      </select>
+
+      <button id="saveBtn">حفظ</button>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    /* ================= OPEN ADD MODAL ================= */
+
+    function openModal(){
+
+      document.getElementById("modal").style.display = "flex";
+
+      document.getElementById("modalTitle").innerText = "إضافة مستخدم";
+
+      document.getElementById("nameInput").value = "";
+
+      document.getElementById("emailInput").value = "";
+
+      document.getElementById("passwordInput").value = "";
+
+      document.getElementById("roleInput").selectedIndex = 0;
+
+      document.getElementById("saveBtn").innerText = "حفظ";
+
+    }
+
+    /* ================= CLOSE MODAL ================= */
+
+    function closeModal(){
+      document.getElementById("modal").style.display = "none";
+    }
+
+    /* ================= RESET FILTERS ================= */
+
+    function resetFilters(){
+
+      const inputs = document.querySelectorAll(
+        ".filter-controls input, .filter-controls select"
+      );
+
+      inputs.forEach(el => {
+
+        if(el.tagName === "INPUT"){
+          el.value = "";
+        }
+
+        else{
+          el.selectedIndex = 0;
+        }
+
+      });
+
+    }
+
+    /* ================= VIEW ================= */
+
+    function viewUser(){
+      alert("معاينة المستخدم");
+    }
+
+    /* ================= EDIT ================= */
+
+    function editUser(name,email,password,role){
+
+      document.getElementById("modal").style.display = "flex";
+
+      document.getElementById("modalTitle").innerText = "تعديل المستخدم";
+
+      document.getElementById("nameInput").value = name;
+
+      document.getElementById("emailInput").value = email;
+
+      document.getElementById("passwordInput").value = password;
+
+      document.getElementById("roleInput").value = role;
+
+      document.getElementById("saveBtn").innerText =
+      "حفظ التعديلات";
+
+    }
+
+    /* ================= DELETE ================= */
+
+    function deleteUser(){
+
+      let confirmDelete =
+      confirm("هل متأكدة من حذف المستخدم؟");
+
+      if(confirmDelete){
+        alert("تم الحذف");
+      }
+
+    }
+
+    /* ================= CLOSE OUTSIDE ================= */
+
+    window.onclick = function(e){
+
+      let modal = document.getElementById("modal");
+
+      if(e.target === modal){
+        closeModal();
+      }
+
+    }
+
+  </script>
+
+</body>
+
+</html>
